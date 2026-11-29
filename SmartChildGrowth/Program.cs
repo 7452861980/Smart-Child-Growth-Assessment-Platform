@@ -1,10 +1,15 @@
+
 using Microsoft.AspNetCore.Authentication.Cookies;
 using SmartChildGrowth.Data;
 using SmartChildGrowth.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Built-in Cookie Authentication (no database required)
+// Railway port configuration
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
+// Cookie Authentication
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -30,6 +35,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Middleware
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
@@ -38,6 +44,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Default Route
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
