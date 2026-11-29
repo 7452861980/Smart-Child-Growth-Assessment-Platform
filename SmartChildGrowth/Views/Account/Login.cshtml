@@ -1,0 +1,52 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="scg-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="scg-brand-badge mb-2" style="width:52px;height:52px;font-size:1.5rem;">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                    </span>
+                    <h3 class="fw-bold mt-2">Welcome Back</h3>
+                    <p class="text-muted small">Sign in to access your child growth &amp; nutrition dashboard.</p>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control rounded-3" placeholder="name@example.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold"></label>
+                        <input asp-for="Password" class="form-control rounded-3" placeholder="Enter your password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label small"></label>
+                    </div>
+
+                    <button type="submit" class="btn btn-scg-primary w-100 py-2 mb-3">Sign In</button>
+
+                    <div class="text-center small text-muted">
+                        New parent? <a asp-action="Register" class="fw-semibold text-decoration-none">Create an account</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

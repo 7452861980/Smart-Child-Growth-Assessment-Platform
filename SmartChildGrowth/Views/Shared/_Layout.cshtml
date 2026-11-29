@@ -1,0 +1,270 @@
+﻿@using System.Security.Claims
+@{
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+    var displayName = User.FindFirstValue(ClaimTypes.GivenName) ?? User.Identity?.Name ?? "User";
+    var initials = string.Join("", displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpperInvariant(s[0])));
+    if (string.IsNullOrEmpty(initials)) initials = "SC";
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var useSidebar = isAuth && !(currentController == "Home" && currentAction == "Index");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Smart Child Growth</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@if (useSidebar)
+{
+    <div id="sidebarBackdrop" class="scg-sidebar-backdrop"></div>
+    <div class="scg-app-shell">
+        <!-- Sidebar Navigation -->
+        <aside id="appSidebar" class="scg-sidebar">
+            <a asp-controller="Home" asp-action="Index" class="d-flex align-items-center gap-2 text-decoration-none mb-4 px-2">
+                <span class="scg-brand-badge"><i class="bi bi-heart-pulse-fill"></i></span>
+                <div>
+                    <div class="fw-bold font-poppins lh-1" style="color: var(--scg-navy);">SmartGrowth</div>
+                    <small class="text-muted" style="font-size: 0.72rem;">Pediatric Wellness SaaS</small>
+                </div>
+            </a>
+
+            <div class="small text-uppercase text-muted fw-bold px-2 mb-2" style="font-size: 0.68rem; letter-spacing: 0.08em;">
+                @(isAdmin ? "Administration" : "Wellness Workspace")
+            </div>
+
+            <nav class="flex-grow-1 overflow-auto">
+                @if (isAdmin)
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="scg-nav-link @(currentController=="Admin" && currentAction=="Index" ? "active" : "")">
+                        <i class="bi bi-grid-1x2-fill"></i> Admin Overview
+                    </a>
+                    <a asp-controller="Admin" asp-action="Users" class="scg-nav-link @(currentAction=="Users" ? "active" : "")">
+                        <i class="bi bi-people"></i> Manage Users
+                    </a>
+                    <a asp-controller="Admin" asp-action="Children" class="scg-nav-link @(currentAction=="Children" ? "active" : "")">
+                        <i class="bi bi-person-hearts"></i> Child Records
+                    </a>
+                    <a asp-controller="Admin" asp-action="Foods" class="scg-nav-link @(currentAction=="Foods" ? "active" : "")">
+                        <i class="bi bi-egg-fried"></i> Food Database
+                    </a>
+                    <a asp-controller="Admin" asp-action="Meals" class="scg-nav-link @(currentAction=="Meals" ? "active" : "")">
+                        <i class="bi bi-calendar2-week"></i> Meal Suggestions
+                    </a>
+                    <a asp-controller="Admin" asp-action="Recommendations" class="scg-nav-link @(currentAction=="Recommendations" ? "active" : "")">
+                        <i class="bi bi-lightbulb"></i> Nutrition Guidance
+                    </a>
+                    <hr class="my-3 text-muted" />
+                    <a asp-controller="Dashboard" asp-action="Index" class="scg-nav-link">
+                        <i class="bi bi-house-heart"></i> Parent View
+                    </a>
+                    <a asp-controller="Dashboard" asp-action="Settings" class="scg-nav-link @(currentAction=="Settings" ? "active" : "")">
+                        <i class="bi bi-gear"></i> Settings
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Dashboard" asp-action="Index" class="scg-nav-link @(currentController=="Dashboard" && currentAction=="Index" ? "active" : "")">
+                        <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                    </a>
+                    <a asp-controller="Children" asp-action="Index" class="scg-nav-link @(currentController=="Children" ? "active" : "")">
+                        <i class="bi bi-person-hearts"></i> Child Profiles
+                    </a>
+                    <a asp-controller="Growth" asp-action="Index" class="scg-nav-link @(currentController=="Growth" ? "active" : "")">
+                        <i class="bi bi-activity"></i> Growth Monitoring
+                    </a>
+                    <a asp-controller="Nutrition" asp-action="Index" class="scg-nav-link @(currentController=="Nutrition" ? "active" : "")">
+                        <i class="bi bi-apple"></i> Nutrition Assessment
+                    </a>
+                    <a href="@Url.Action("Index", "Growth")#analytics" class="scg-nav-link">
+                        <i class="bi bi-bar-chart-line"></i> Growth Analytics
+                    </a>
+                    <a asp-controller="MealPlanner" asp-action="Index" class="scg-nav-link @(currentController=="MealPlanner" ? "active" : "")">
+                        <i class="bi bi-cup-hot"></i> Smart Meal Planner
+                    </a>
+                    <a asp-controller="Reports" asp-action="Index" class="scg-nav-link @(currentController=="Reports" ? "active" : "")">
+                        <i class="bi bi-file-earmark-medical"></i> Reports
+                    </a>
+                    <a asp-controller="Dashboard" asp-action="Settings" class="scg-nav-link @(currentAction=="Settings" ? "active" : "")">
+                        <i class="bi bi-gear"></i> Settings
+                    </a>
+                }
+            </nav>
+
+            <div class="border-top pt-3 mt-2">
+                <div class="p-2 rounded-4 mb-2" style="background: var(--scg-sky);">
+                    <div class="small fw-semibold" style="color: var(--scg-navy);">WHO Reference Ready</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Educational growth &amp; meal wellness tracking</div>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" data-no-loading class="btn btn-outline-danger btn-sm w-100 rounded-3">
+                        <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="scg-main-content">
+            <!-- Top Navigation Bar -->
+            <header class="scg-topbar d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <button id="sidebarToggle" class="btn btn-light d-lg-none rounded-3 border" aria-label="Toggle Menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h5 class="mb-0 fw-bold font-poppins">@ViewData["Title"]</h5>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 gap-md-3">
+                    @if (!isAdmin)
+                    {
+                        <form asp-controller="Dashboard" asp-action="Index" method="get" class="scg-search-box d-none d-md-flex align-items-center gap-2">
+                            <i class="bi bi-search text-muted"></i>
+                            <input type="text" name="search" placeholder="Search child profile..." />
+                        </form>
+                    }
+
+                    <div class="dropdown">
+                        <button class="btn btn-light border rounded-circle position-relative" style="width: 38px; height: 38px;" data-bs-toggle="dropdown" aria-label="Notifications">
+                            <i class="bi bi-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle"></span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-3" style="width: 280px;">
+                            <div class="fw-bold small mb-2">Platform Notifications</div>
+                            <div class="small p-2 rounded-3 mb-2" style="background: var(--scg-sky);">
+                                <i class="bi bi-graph-up text-primary me-1"></i> Keep height &amp; weight logs updated monthly for clearer WHO trend curves.
+                            </div>
+                            <div class="small p-2 rounded-3" style="background: var(--scg-mint-soft);">
+                                <i class="bi bi-apple text-success me-1"></i> Review age-appropriate nutrition tips in your assessment tab.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown">
+                        <button class="btn btn-light border rounded-pill d-flex align-items-center gap-2 py-1 px-2 pe-3" data-bs-toggle="dropdown">
+                            <span class="scg-avatar-circle" style="width: 30px; height: 30px; font-size: 0.75rem;">@initials</span>
+                            <span class="small fw-semibold d-none d-sm-inline">@displayName</span>
+                            <i class="bi bi-chevron-down small text-muted"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2">
+                            <li class="px-3 py-1 small text-muted">Signed in as <strong>@(isAdmin ? "Admin" : "Parent")</strong></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item rounded-3 small" asp-controller="Home" asp-action="Index"><i class="bi bi-house me-2"></i>Home Page</a></li>
+                            <li><a class="dropdown-item rounded-3 small" asp-controller="Dashboard" asp-action="Settings"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" data-no-loading class="dropdown-item rounded-3 small text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <main class="p-3 p-md-4 flex-grow-1">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success border-0 alert-dismissible fade show rounded-4 shadow-sm no-print" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger border-0 alert-dismissible fade show rounded-4 shadow-sm no-print" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+}
+else
+{
+    <header class="scg-navbar sticky-top">
+        <nav class="navbar navbar-expand-lg container py-2">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold font-poppins" asp-controller="Home" asp-action="Index">
+                <span class="scg-brand-badge"><i class="bi bi-heart-pulse-fill"></i></span>
+                <span style="color: var(--scg-navy);">Smart<span style="color: var(--scg-blue);">Growth</span></span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav mx-auto gap-lg-3 fw-medium small">
+                    <li class="nav-item"><a class="nav-link" href="/#benefits">Benefits</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#how-it-works">How It Works</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#privacy">Trust &amp; Privacy</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#contact">Contact</a></li>
+                </ul>
+                <div class="d-flex gap-2 mt-2 mt-lg-0">
+                    @if (isAuth)
+                    {
+                        <a asp-controller="@(isAdmin ? "Admin" : "Dashboard")" asp-action="Index" class="btn btn-scg-primary">
+                            <i class="bi bi-grid-1x2-fill me-1"></i> @(isAdmin ? "Admin Console" : "Open Dashboard")
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary rounded-3 px-3">Login</a>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-scg-primary">Get Started</a>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        @if (TempData["Success"] != null)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-success border-0 alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-danger border-0 alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="bg-white border-top py-4 mt-5">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 text-muted small">
+            <div class="d-flex align-items-center gap-2">
+                <span class="scg-brand-badge" style="width: 28px; height: 28px; font-size: 0.85rem;"><i class="bi bi-heart-pulse-fill"></i></span>
+                <span><strong>Smart Child Growth &amp; Nutritional Assessment Platform</strong> &bull; &copy; @DateTime.Now.Year</span>
+            </div>
+            <div>Educational wellness tool &bull; Never a standalone medical diagnosis</div>
+        </div>
+    </footer>
+}
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

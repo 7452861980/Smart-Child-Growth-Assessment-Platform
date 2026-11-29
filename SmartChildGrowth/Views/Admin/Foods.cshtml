@@ -1,0 +1,129 @@
+@model List<FoodItem>
+@{
+    ViewData["Title"] = "Manage Food Database";
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="scg-card p-4">
+            <h6 class="fw-bold mb-3" id="foodFormTitle">Add / Edit Food Item</h6>
+            <form asp-action="SaveFood" method="post">
+                <input type="hidden" id="foodId" name="Id" value="0" />
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Food Name</label>
+                    <input type="text" id="foodName" name="Name" class="form-control form-control-sm rounded-3" required />
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Category</label>
+                        <select id="foodCategory" name="Category" class="form-select form-select-sm rounded-3">
+                            <option>Fruits &amp; Vegetables</option>
+                            <option>Protein</option>
+                            <option>Dairy</option>
+                            <option>Whole Grains</option>
+                            <option>Healthy Fats</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Diet Type</label>
+                        <select id="foodDiet" name="DietType" class="form-select form-select-sm rounded-3">
+                            <option>Vegetarian</option>
+                            <option>Non-Vegetarian</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Age Group</label>
+                        <select id="foodAge" name="AgeGroup" class="form-select form-select-sm rounded-3">
+                            <option>All</option>
+                            <option>1-3 Years</option>
+                            <option>4-8 Years</option>
+                            <option>9-18 Years</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Calories</label>
+                        <input type="number" id="foodCal" name="CaloriesPerServing" value="150" class="form-control form-control-sm rounded-3" required />
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Serving Size</label>
+                    <input type="text" id="foodServing" name="ServingSize" value="1 bowl (150g)" class="form-control form-control-sm rounded-3" required />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Key Nutrients</label>
+                    <input type="text" id="foodNutrients" name="KeyNutrients" class="form-control form-control-sm rounded-3" required />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Allergen Info</label>
+                    <input type="text" id="foodAllergen" name="AllergenInfo" value="None" class="form-control form-control-sm rounded-3" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Benefits</label>
+                    <textarea id="foodBenefits" name="Benefits" rows="2" class="form-control form-control-sm rounded-3" required></textarea>
+                </div>
+                <input type="hidden" name="IsActive" value="true" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-scg-primary btn-sm flex-grow-1">Save Food Item</button>
+                    <button type="button" onclick="resetFoodForm()" class="btn btn-light border btn-sm rounded-3">Clear</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="scg-card p-4">
+            <h6 class="fw-bold mb-3">Food Information Catalog (@Model.Count)</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead class="table-light"><tr><th>Name</th><th>Category / Diet</th><th>Nutrients</th><th>Allergens</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var f in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold small">@f.Name<div class="text-muted fw-normal">@f.ServingSize &bull; @f.CaloriesPerServing kcal</div></td>
+                                <td class="small">@f.Category<div class="text-muted">@f.DietType (@f.AgeGroup)</div></td>
+                                <td class="small">@f.KeyNutrients</td>
+                                <td class="small text-danger">@f.AllergenInfo</td>
+                                <td class="text-end text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-light border rounded-3"
+                                            onclick='editFood(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(f)))'>
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <form asp-action="DeleteFood" method="post" class="d-inline" onsubmit="return confirm('Delete food item?');">
+                                        <input type="hidden" name="id" value="@f.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function editFood(f) {
+            document.getElementById('foodId').value = f.Id;
+            document.getElementById('foodName').value = f.Name;
+            document.getElementById('foodCategory').value = f.Category;
+            document.getElementById('foodDiet').value = f.DietType;
+            document.getElementById('foodAge').value = f.AgeGroup;
+            document.getElementById('foodCal').value = f.CaloriesPerServing;
+            document.getElementById('foodServing').value = f.ServingSize;
+            document.getElementById('foodNutrients').value = f.KeyNutrients;
+            document.getElementById('foodAllergen').value = f.AllergenInfo || '';
+            document.getElementById('foodBenefits').value = f.Benefits;
+            document.getElementById('foodFormTitle').textContent = 'Edit Food Item';
+        }
+        function resetFoodForm() {
+            document.getElementById('foodId').value = 0;
+            document.getElementById('foodFormTitle').textContent = 'Add / Edit Food Item';
+            document.querySelector('form[action*="SaveFood"]').reset();
+        }
+    </script>
+}

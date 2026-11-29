@@ -1,0 +1,128 @@
+@model List<MealPlan>
+@{
+    ViewData["Title"] = "Manage Meal Suggestions";
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="scg-card p-4">
+            <h6 class="fw-bold mb-3" id="mealFormTitle">Add / Edit Meal Suggestion</h6>
+            <form asp-action="SaveMeal" method="post">
+                <input type="hidden" id="mealId" name="Id" value="0" />
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Meal Title</label>
+                    <input type="text" id="mealTitle" name="Title" class="form-control form-control-sm rounded-3" required />
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Meal Type</label>
+                        <select id="mealType" name="MealType" class="form-select form-select-sm rounded-3">
+                            <option>Breakfast</option>
+                            <option>Lunch</option>
+                            <option>Dinner</option>
+                            <option>Healthy Snack</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Diet Type</label>
+                        <select id="mealDiet" name="DietType" class="form-select form-select-sm rounded-3">
+                            <option>Vegetarian</option>
+                            <option>Non-Vegetarian</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Age Group</label>
+                        <select id="mealAge" name="AgeGroup" class="form-select form-select-sm rounded-3">
+                            <option>All</option>
+                            <option>1-3 Years</option>
+                            <option>4-8 Years</option>
+                            <option>9-18 Years</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Est. Calories</label>
+                        <input type="number" id="mealCal" name="EstimatedCalories" value="300" class="form-control form-control-sm rounded-3" required />
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Food Items Description</label>
+                    <textarea id="mealDesc" name="FoodItemsDescription" rows="2" class="form-control form-control-sm rounded-3" required></textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Nutritional Highlights</label>
+                    <input type="text" id="mealHighlights" name="NutritionalHighlights" class="form-control form-control-sm rounded-3" required />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Allergen Tags</label>
+                    <input type="text" id="mealAllergens" name="AllergenTags" value="None" class="form-control form-control-sm rounded-3" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Prep Tip</label>
+                    <input type="text" id="mealTips" name="PrepTips" class="form-control form-control-sm rounded-3" />
+                </div>
+                <input type="hidden" name="IsActive" value="true" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-scg-primary btn-sm flex-grow-1">Save Meal Plan</button>
+                    <button type="button" onclick="resetMealForm()" class="btn btn-light border btn-sm rounded-3">Clear</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="scg-card p-4">
+            <h6 class="fw-bold mb-3">Meal Plan Suggestions (@Model.Count)</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead class="table-light"><tr><th>Title</th><th>Type &amp; Age</th><th>Diet</th><th>Allergens</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var m in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold small">@m.Title<div class="text-muted fw-normal">@m.FoodItemsDescription</div></td>
+                                <td class="small">@m.MealType<div class="text-muted">@m.AgeGroup (@m.EstimatedCalories kcal)</div></td>
+                                <td><span class="badge @(m.DietType=="Vegetarian" ? "bg-mint-soft" : "bg-amber-soft")">@m.DietType</span></td>
+                                <td class="small text-danger">@m.AllergenTags</td>
+                                <td class="text-end text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-light border rounded-3"
+                                            onclick='editMeal(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(m)))'>
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <form asp-action="DeleteMeal" method="post" class="d-inline" onsubmit="return confirm('Delete meal plan?');">
+                                        <input type="hidden" name="id" value="@m.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function editMeal(m) {
+            document.getElementById('mealId').value = m.Id;
+            document.getElementById('mealTitle').value = m.Title;
+            document.getElementById('mealType').value = m.MealType;
+            document.getElementById('mealDiet').value = m.DietType;
+            document.getElementById('mealAge').value = m.AgeGroup;
+            document.getElementById('mealCal').value = m.EstimatedCalories;
+            document.getElementById('mealDesc').value = m.FoodItemsDescription;
+            document.getElementById('mealHighlights').value = m.NutritionalHighlights;
+            document.getElementById('mealAllergens').value = m.AllergenTags || '';
+            document.getElementById('mealTips').value = m.PrepTips || '';
+            document.getElementById('mealFormTitle').textContent = 'Edit Meal Suggestion';
+        }
+        function resetMealForm() {
+            document.getElementById('mealId').value = 0;
+            document.getElementById('mealFormTitle').textContent = 'Add / Edit Meal Suggestion';
+            document.querySelector('form[action*="SaveMeal"]').reset();
+        }
+    </script>
+}

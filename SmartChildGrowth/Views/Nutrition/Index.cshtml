@@ -1,0 +1,165 @@
+@model NutritionViewModel
+@{
+    ViewData["Title"] = "Nutrition Assessment";
+}
+
+@if (!Model.Children.Any())
+{
+    <div class="scg-card p-5 text-center">
+        <h5>No child profile found</h5>
+        <a asp-controller="Children" asp-action="Create" class="btn btn-scg-primary mt-2">Add Child Profile</a>
+    </div>
+}
+else
+{
+    <partial name="_ChildSelector" model='(Model.Children, Model.SelectedChild, "Index", "Nutrition")' />
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="scg-card p-4">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="scg-stat-icon badge-soft-mint" style="width: 38px; height: 38px; font-size: 1.1rem;"><i class="bi bi-egg-fried"></i></span>
+                    <h5 class="fw-bold mb-0">Daily Meals &amp; Food Habit Check</h5>
+                </div>
+                <p class="text-muted small mb-4">Log breakfast, lunch, dinner, fruits, vegetables, water intake, and eating patterns.</p>
+
+                <form asp-action="SubmitAssessment" method="post">
+                    <input type="hidden" asp-for="NewAssessment.ChildId" />
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="NewAssessment.AssessmentDate" class="form-label small fw-semibold"></label>
+                            <input asp-for="NewAssessment.AssessmentDate" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="NewAssessment.MealsPerDay" class="form-label small fw-semibold"></label>
+                            <input asp-for="NewAssessment.MealsPerDay" type="number" min="1" max="8" class="form-control" />
+                        </div>
+
+                        <div class="col-12">
+                            <div class="p-3 rounded-4" style="background: var(--scg-warm-white); border: 1px solid var(--scg-border);">
+                                <div class="small fw-bold mb-2"><i class="bi bi-cup-hot text-warning me-1"></i> Daily Meal Log (Optional Notes)</div>
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label asp-for="NewAssessment.BreakfastNotes" class="form-label small">Breakfast</label>
+                                        <input asp-for="NewAssessment.BreakfastNotes" class="form-control form-control-sm" placeholder="e.g. Oats & milk" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label asp-for="NewAssessment.LunchNotes" class="form-label small">Lunch</label>
+                                        <input asp-for="NewAssessment.LunchNotes" class="form-control form-control-sm" placeholder="e.g. Dal, rice, veggies" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label asp-for="NewAssessment.DinnerNotes" class="form-label small">Dinner</label>
+                                        <input asp-for="NewAssessment.DinnerNotes" class="form-control form-control-sm" placeholder="e.g. Roti & paneer" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="NewAssessment.FruitServings" class="form-label small fw-semibold">Fruits (Srv/Day)</label>
+                            <input asp-for="NewAssessment.FruitServings" type="number" min="0" max="10" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="NewAssessment.VegetableServings" class="form-label small fw-semibold">Vegetables (Srv/Day)</label>
+                            <input asp-for="NewAssessment.VegetableServings" type="number" min="0" max="10" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="NewAssessment.WaterGlasses" class="form-label small fw-semibold">Water (Glasses)</label>
+                            <input asp-for="NewAssessment.WaterGlasses" type="number" min="0" max="15" class="form-control" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="NewAssessment.ProteinServings" class="form-label small fw-semibold"></label>
+                            <input asp-for="NewAssessment.ProteinServings" type="number" min="0" max="10" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="NewAssessment.DairyServings" class="form-label small fw-semibold"></label>
+                            <input asp-for="NewAssessment.DairyServings" type="number" min="0" max="10" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="NewAssessment.JunkFoodFrequency" class="form-label small fw-semibold"></label>
+                            <select asp-for="NewAssessment.JunkFoodFrequency" class="form-select">
+                                <option>Rarely</option>
+                                <option>1-2 times/week</option>
+                                <option>3-4 times/week</option>
+                                <option>Daily</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="NewAssessment.AppetiteLevel" class="form-label small fw-semibold"></label>
+                            <select asp-for="NewAssessment.AppetiteLevel" class="form-select">
+                                <option>Good</option>
+                                <option>Moderate</option>
+                                <option>Pickiness / Low</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="NewAssessment.AllergiesNoted" class="form-label small fw-semibold"></label>
+                            <input asp-for="NewAssessment.AllergiesNoted" class="form-control" placeholder="e.g. Peanuts, Lactose" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-scg-green w-100 mt-4">Calculate Score &amp; Generate Guidance</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="scg-card p-4 mb-4">
+                <h5 class="fw-bold mb-2"><i class="bi bi-lightbulb text-warning me-2"></i>General Healthy Eating Suggestions</h5>
+                <p class="small text-muted mb-3">Educational age-appropriate guidance for <strong>@Model.SelectedChild?.AgeGroupLabel</strong> (not a medical prescription).</p>
+                @foreach (var rec in Model.Recommendations)
+                {
+                    <div class="p-3 rounded-4 mb-2" style="background: var(--scg-warm-white); border: 1px solid var(--scg-border);">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="small">@rec.Title</strong>
+                            <span class="badge badge-soft-blue">@rec.FocusArea</span>
+                        </div>
+                        <div class="small text-muted">@rec.RecommendationText</div>
+                    </div>
+                }
+            </div>
+
+            <div class="scg-card p-4">
+                <h5 class="fw-bold mb-3">Past Nutrition Assessments</h5>
+                @if (!Model.PastAssessments.Any())
+                {
+                    <p class="text-muted small mb-0">Submit the questionnaire to receive a wellness score and general food guidance.</p>
+                }
+                else
+                {
+                    @foreach (var item in Model.PastAssessments)
+                    {
+                        <div class="border rounded-4 p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>@item.AssessmentDate.ToString("dd MMM yyyy")</strong>
+                                    <span class="badge badge-soft-mint ms-2">Score: @item.NutritionScore / 100</span>
+                                </div>
+                                <form asp-action="DeleteAssessment" method="post" onsubmit="return confirm('Delete this assessment?');">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" data-no-loading class="btn btn-sm btn-outline-danger rounded-3"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(item.BreakfastNotes) || !string.IsNullOrWhiteSpace(item.LunchNotes) || !string.IsNullOrWhiteSpace(item.DinnerNotes))
+                            {
+                                <div class="small text-muted mb-2">
+                                    @if (!string.IsNullOrWhiteSpace(item.BreakfastNotes)) { <span><strong>Breakfast:</strong> @item.BreakfastNotes &bull; </span> }
+                                    @if (!string.IsNullOrWhiteSpace(item.LunchNotes)) { <span><strong>Lunch:</strong> @item.LunchNotes &bull; </span> }
+                                    @if (!string.IsNullOrWhiteSpace(item.DinnerNotes)) { <span><strong>Dinner:</strong> @item.DinnerNotes</span> }
+                                </div>
+                            }
+                            <div class="d-flex flex-wrap gap-2 small text-muted mb-2">
+                                <span>Fruits: <strong>@item.FruitServings</strong></span> &bull;
+                                <span>Vegetables: <strong>@item.VegetableServings</strong></span> &bull;
+                                <span>Protein: <strong>@item.ProteinServings</strong></span> &bull;
+                                <span>Dairy: <strong>@item.DairyServings</strong></span> &bull;
+                                <span>Water: <strong>@item.WaterGlasses glasses</strong></span>
+                            </div>
+                            <p class="small mb-0 text-dark">@item.GuidanceSummary</p>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}

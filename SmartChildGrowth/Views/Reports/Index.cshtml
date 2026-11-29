@@ -1,0 +1,154 @@
+@model ReportViewModel
+@{
+    ViewData["Title"] = "Progress Reports";
+}
+
+@if (!Model.Children.Any())
+{
+    <div class="scg-card p-5 text-center">
+        <h5>No child profiles available</h5>
+        <a asp-controller="Children" asp-action="Create" class="btn btn-scg-primary mt-2">Add Child Profile</a>
+    </div>
+}
+else
+{
+    <partial name="_ChildSelector" model='(Model.Children, Model.SelectedChild, "Index", "Reports")' />
+
+    <div class="scg-card p-3 mb-4 no-print">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <input type="hidden" name="childId" value="@Model.SelectedChild?.Id" />
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">From Date</label>
+                <input type="date" name="fromDate" value="@ViewBag.FromDate" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">To Date</label>
+                <input type="date" name="toDate" value="@ViewBag.ToDate" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-scg-primary btn-sm">Filter Report</button>
+                <a asp-action="Index" asp-route-childId="@Model.SelectedChild?.Id" class="btn btn-light border btn-sm rounded-3">Reset</a>
+            </div>
+            <div class="col-md-3 text-md-end">
+                <button type="button" onclick="window.print()" class="btn btn-scg-green btn-sm">
+                    <i class="bi bi-printer me-1"></i> Print / Save as PDF
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="scg-card p-4 p-md-5 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start border-bottom pb-3 mb-4 gap-3">
+            <div>
+                <span class="badge badge-soft-blue mb-2">Pediatric Wellness Summary Report</span>
+                <h4 class="fw-bold mb-1">Child Growth &amp; Nutrition Progress Report</h4>
+                <div class="small text-muted">
+                    Child: <strong>@Model.SelectedChild?.FullName</strong> &bull;
+                    DOB: @Model.SelectedChild?.DateOfBirth.ToString("dd MMM yyyy") (@Model.SelectedChild?.AgeDisplay) &bull;
+                    Gender: @Model.SelectedChild?.Gender
+                </div>
+            </div>
+            <div class="text-md-end small text-muted">
+                <div><strong>Generated:</strong> @Model.GeneratedOn.ToString("dd MMM yyyy, hh:mm tt")</div>
+                <div><strong>Allergies:</strong> @(string.IsNullOrWhiteSpace(Model.SelectedChild?.KnownAllergies) ? "None" : Model.SelectedChild?.KnownAllergies)</div>
+            </div>
+        </div>
+
+        @if (Model.LatestEvaluation != null)
+        {
+            <div class="p-3 rounded-4 mb-4" style="background: var(--scg-sky);">
+                <div class="small fw-bold mb-1">Latest Growth Assessment Summary (@Model.LatestEvaluation.BmiCategory)</div>
+                <div class="small text-muted">@Model.LatestEvaluation.ExplanationText</div>
+            </div>
+        }
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <h6 class="fw-bold mb-2">Height &amp; Weight Progress</h6>
+                <canvas id="reportChart" height="190"></canvas>
+            </div>
+            <div class="col-lg-6">
+                <h6 class="fw-bold mb-2">BMI Trend Over Time</h6>
+                <canvas id="reportBmiChart" height="190"></canvas>
+            </div>
+        </div>
+
+        <h6 class="fw-bold mb-2">Date-Wise Growth History</h6>
+        <div class="table-responsive mb-4">
+            <table class="table table-sm table-bordered align-middle">
+                <thead class="table-light">
+                    <tr><th>Date</th><th>Height (cm)</th><th>Weight (kg)</th><th>BMI</th><th>WHO Height</th><th>WHO Weight</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var g in Model.GrowthRecords)
+                    {
+                        <tr>
+                            <td>@g.RecordedDate.ToString("dd MMM yyyy")</td>
+                            <td>@g.HeightCm</td>
+                            <td>@g.WeightKg</td>
+                            <td>@g.Bmi.ToString("F1")</td>
+                            <td>@g.WhoHeightStatus</td>
+                            <td>@g.WhoWeightStatus</td>
+                            <td>@g.Notes</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <h6 class="fw-bold mb-2">Nutrition Information &amp; Assessments</h6>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle">
+                <thead class="table-light">
+                    <tr><th>Date</th><th>Score</th><th>Fruits/Veg</th><th>Protein</th><th>Dairy</th><th>Water</th><th>Guidance Summary</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var n in Model.NutritionRecords)
+                    {
+                        <tr>
+                            <td>@n.AssessmentDate.ToString("dd MMM yyyy")</td>
+                            <td><strong>@n.NutritionScore / 100</strong></td>
+                            <td>@n.FruitVegServings</td>
+                            <td>@n.ProteinServings</td>
+                            <td>@n.DairyServings</td>
+                            <td>@n.WaterGlasses glasses</td>
+                            <td class="small">@n.GuidanceSummary</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="small text-muted mt-4 pt-3 border-top">
+            <em>Disclaimer: This report summarizes parent-recorded measurements and WHO reference screening curves for educational and pediatric checkup preparation. It is never a standalone medical diagnosis.</em>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @if (Model.SelectedChild != null)
+    {
+        <script>
+            const rLabels = @Html.Raw(Model.ChartLabelsJson);
+            new Chart(document.getElementById('reportChart'), {
+                type: 'line',
+                data: {
+                    labels: rLabels,
+                    datasets: [
+                        { label: 'Height (cm)', data: @Html.Raw(Model.ChildHeightJson), borderColor: '#3979D5', tension: 0.35 },
+                        { label: 'Weight (kg)', data: @Html.Raw(Model.ChildWeightJson), borderColor: '#55C7A0', tension: 0.35 }
+                    ]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+            new Chart(document.getElementById('reportBmiChart'), {
+                type: 'bar',
+                data: {
+                    labels: rLabels,
+                    datasets: [{ label: 'BMI', data: @Html.Raw(Model.ChildBmiJson), backgroundColor: 'rgba(57,121,213,0.72)', borderRadius: 8 }]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+        </script>
+    }
+}

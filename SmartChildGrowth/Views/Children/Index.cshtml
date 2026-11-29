@@ -1,0 +1,71 @@
+@model IEnumerable<Child>
+@{
+    ViewData["Title"] = "Child Profiles";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">My Children</h4>
+        <p class="text-muted small mb-0">Manage child profiles, allergies, and baseline measurements.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-scg-primary"><i class="bi bi-plus-lg me-1"></i> Add Child Profile</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="scg-card p-5 text-center">
+        <div class="scg-stat-icon bg-sky-soft mx-auto mb-3"><i class="bi bi-person-hearts"></i></div>
+        <h5>No children added yet</h5>
+        <p class="text-muted small mb-3">Create a child profile to begin tracking growth and nutrition.</p>
+        <a asp-action="Create" class="btn btn-scg-primary">Create Profile</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var child in Model)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="scg-card scg-card-hover p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="scg-stat-icon @(child.Gender == "Female" ? "bg-purple-soft" : "bg-sky-soft")">
+                                <i class="bi bi-person-fill"></i>
+                            </span>
+                            <div>
+                                <h5 class="fw-bold mb-0">@child.FullName</h5>
+                                <small class="text-muted">@child.AgeDisplay &bull; @child.Gender</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-mint-soft">@child.DietaryPreference</span>
+                    </div>
+
+                    <div class="row g-2 text-center bg-light rounded-4 p-2 mb-3">
+                        <div class="col-4">
+                            <div class="small text-muted">Height</div>
+                            <div class="fw-bold">@child.HeightCm cm</div>
+                        </div>
+                        <div class="col-4 border-start border-end">
+                            <div class="small text-muted">Weight</div>
+                            <div class="fw-bold">@child.WeightKg kg</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="small text-muted">Group</div>
+                            <div class="fw-bold small">@child.AgeGroupLabel</div>
+                        </div>
+                    </div>
+
+                    <div class="small text-muted mb-3">
+                        <strong>Allergies:</strong> @(string.IsNullOrWhiteSpace(child.KnownAllergies) ? "None reported" : child.KnownAllergies)
+                    </div>
+
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <a asp-action="Details" asp-route-id="@child.Id" class="btn btn-sm btn-outline-primary rounded-3 flex-grow-1">View</a>
+                        <a asp-action="Edit" asp-route-id="@child.Id" class="btn btn-sm btn-light border rounded-3">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@child.Id" class="btn btn-sm btn-outline-danger rounded-3">Delete</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

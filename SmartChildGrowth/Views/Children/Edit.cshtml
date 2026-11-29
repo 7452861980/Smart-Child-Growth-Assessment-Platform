@@ -1,0 +1,67 @@
+@model Child
+@{
+    ViewData["Title"] = "Edit Child Profile";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="scg-card p-4 p-md-5">
+            <h4 class="fw-bold mb-1">Edit Profile: @Model.FullName</h4>
+            <p class="text-muted small mb-4">Update demographics, allergies, or current measurements.</p>
+
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label fw-semibold"></label>
+                        <input asp-for="FullName" class="form-control rounded-3" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="DateOfBirth" class="form-label fw-semibold"></label>
+                        <input asp-for="DateOfBirth" type="date" class="form-control rounded-3" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Gender" class="form-label fw-semibold"></label>
+                        <select asp-for="Gender" class="form-select rounded-3">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="HeightCm" class="form-label fw-semibold"></label>
+                        <input asp-for="HeightCm" type="number" step="0.1" class="form-control rounded-3" />
+                        <span asp-validation-for="HeightCm" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="WeightKg" class="form-label fw-semibold"></label>
+                        <input asp-for="WeightKg" type="number" step="0.1" class="form-control rounded-3" />
+                        <span asp-validation-for="WeightKg" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="DietaryPreference" class="form-label fw-semibold"></label>
+                        <select asp-for="DietaryPreference" class="form-select rounded-3">
+                            <option value="Vegetarian">Vegetarian</option>
+                            <option value="Non-Vegetarian">Non-Vegetarian</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="KnownAllergies" class="form-label fw-semibold"></label>
+                        <input asp-for="KnownAllergies" class="form-control rounded-3" />
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a asp-action="Index" class="btn btn-light border rounded-3">Cancel</a>
+                    <button type="submit" class="btn btn-scg-primary px-4">Update Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

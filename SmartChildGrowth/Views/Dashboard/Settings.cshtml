@@ -1,0 +1,41 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = "Account Settings";
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="scg-card p-4 p-md-5">
+            <h5 class="fw-bold mb-1">Profile &amp; Workspace Settings</h5>
+            <p class="text-muted small mb-4">Manage your parent display name and review session preferences.</p>
+
+            <form asp-action="Settings" method="post">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Full Name</label>
+                    <input type="text" name="fullName" value="@Model.FullName" class="form-control" required minlength="2" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Email Address</label>
+                    <input type="email" value="@Model.Email" class="form-control bg-light" readonly />
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Account Role</label>
+                    <div><span class="badge badge-soft-blue px-3 py-2">@Model.Role</span></div>
+                </div>
+                <button type="submit" class="btn btn-scg-primary">Save Settings</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="scg-card p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-shield-lock text-primary me-2"></i>Data &amp; Session Mode</h6>
+            <p class="small text-muted">
+                This instance runs in <strong>In-Memory Session Mode</strong>: changes made during your session are immediately reflected across dashboards, charts, and reports, and sample records reset cleanly when the application server stops.
+            </p>
+            <div class="p-3 rounded-4 small" style="background: var(--scg-sky);">
+                <strong>Privacy Reminder:</strong> Parent data is isolated per account so only you can access your registered children.
+            </div>
+        </div>
+    </div>
+</div>

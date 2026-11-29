@@ -1,0 +1,216 @@
+@model GrowthViewModel
+@{
+    ViewData["Title"] = "Growth Monitoring & WHO Analytics";
+}
+
+@if (!Model.Children.Any())
+{
+    <div class="scg-card p-5 text-center">
+        <h5>No child profile found</h5>
+        <p class="text-muted small">Please create a child profile before logging growth assessments.</p>
+        <a asp-controller="Children" asp-action="Create" class="btn btn-scg-primary">Add Child Profile</a>
+    </div>
+}
+else
+{
+    <partial name="_ChildSelector" model='(Model.Children, Model.SelectedChild, "Index", "Growth")' />
+
+    <div class="scg-card p-3 mb-4 border-0" style="background: var(--scg-sky);">
+        <div class="small" style="color: var(--scg-navy);">
+            <i class="bi bi-info-circle-fill text-primary me-2"></i>
+            <strong>Pediatric Screening Guidance:</strong> Child BMI is interpreted relative to age and gender WHO reference bands—unlike adult BMI, adult categories do not apply to children. This metric is <strong>not a medical diagnosis</strong>; consult a pediatrician for clinical evaluation.
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="scg-card p-4 h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle text-primary me-2"></i>Log New Growth Measurement</h5>
+                <form asp-action="AddRecord" method="post">
+                    <input type="hidden" asp-for="NewRecord.ChildId" />
+                    <div class="mb-3">
+                        <label asp-for="NewRecord.RecordedDate" class="form-label small fw-semibold"></label>
+                        <input asp-for="NewRecord.RecordedDate" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="NewRecord.RecordedDate" class="text-danger small"></span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label asp-for="NewRecord.HeightCm" class="form-label small fw-semibold"></label>
+                            <input asp-for="NewRecord.HeightCm" id="calcHeight" type="number" step="0.1" class="form-control" />
+                            <span asp-validation-for="NewRecord.HeightCm" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="NewRecord.WeightKg" class="form-label small fw-semibold"></label>
+                            <input asp-for="NewRecord.WeightKg" id="calcWeight" type="number" step="0.1" class="form-control" />
+                            <span asp-validation-for="NewRecord.WeightKg" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-4 mb-3 d-flex justify-content-between align-items-center" style="background: var(--scg-sky);">
+                        <span class="small fw-medium">Live BMI Calculation:</span>
+                        <span id="liveBmiPreview" class="fw-bold fs-5 font-poppins" style="color: var(--scg-blue);">--</span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewRecord.Notes" class="form-label small fw-semibold"></label>
+                        <input asp-for="NewRecord.Notes" class="form-control" placeholder="e.g. Pediatric visit, morning check" />
+                    </div>
+                    <button type="submit" class="btn btn-scg-primary w-100">Save &amp; Assess Growth</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            @if (Model.LatestEvaluation != null)
+            {
+                <div class="scg-card p-4 h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-clipboard2-check text-success me-2"></i>Growth Assessment Summary</h5>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-4 text-center" style="background: var(--scg-lavender-soft);">
+                                <div class="small text-muted">Latest BMI</div>
+                                <div class="fs-3 fw-bold font-poppins" style="color: var(--scg-lavender);">@Model.LatestEvaluation.Bmi.ToString("F1")</div>
+                                <div class="small text-muted">WHO Band: @Model.LatestEvaluation.ReferenceHealthyBmiLow–@Model.LatestEvaluation.ReferenceHealthyBmiHigh</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-4 text-center" style="background: var(--scg-sky);">
+                                <div class="small text-muted">WHO Height Median</div>
+                                <div class="fs-3 fw-bold font-poppins" style="color: var(--scg-blue);">@Model.LatestEvaluation.ReferenceMedianHeight cm</div>
+                                <div class="small fw-semibold">@Model.LatestEvaluation.WhoHeightStatus</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-4 text-center" style="background: var(--scg-mint-soft);">
+                                <div class="small text-muted">WHO Weight Median</div>
+                                <div class="fs-3 fw-bold font-poppins" style="color: #1B7F5D;">@Model.LatestEvaluation.ReferenceMedianWeight kg</div>
+                                <div class="small fw-semibold">@Model.LatestEvaluation.WhoWeightStatus</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-4 border bg-white">
+                        <div class="fw-bold small text-uppercase text-muted mb-1">Age-Calibrated Summary (@Model.LatestEvaluation.BmiCategory)</div>
+                        <p class="mb-0 small">@Model.LatestEvaluation.ExplanationText</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div id="analytics" class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="scg-card p-3 h-100">
+                <h6 class="fw-bold mb-2">Height Trajectory vs. WHO (cm)</h6>
+                <canvas id="growthHeightChart" height="220"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="scg-card p-3 h-100">
+                <h6 class="fw-bold mb-2">Weight Trajectory vs. WHO (kg)</h6>
+                <canvas id="growthWeightChart" height="220"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="scg-card p-3 h-100">
+                <h6 class="fw-bold mb-2">BMI Trend vs. WHO Reference Band</h6>
+                <canvas id="growthBmiChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="scg-card p-4">
+        <h6 class="fw-bold mb-3">Measurement History</h6>
+        <div class="table-responsive">
+            <table class="table align-middle table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Height</th>
+                        <th>Weight</th>
+                        <th>BMI</th>
+                        <th>WHO Height Reference</th>
+                        <th>WHO Weight Reference</th>
+                        <th>Screening Summary</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Records)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@r.RecordedDate.ToString("dd MMM yyyy")</td>
+                            <td>@r.HeightCm cm</td>
+                            <td>@r.WeightKg kg</td>
+                            <td><span class="badge badge-soft-blue">@r.Bmi.ToString("F1")</span></td>
+                            <td class="small">@r.WhoHeightStatus</td>
+                            <td class="small">@r.WhoWeightStatus</td>
+                            <td class="small">@r.BmiCategory</td>
+                            <td class="text-end">
+                                <form asp-action="DeleteRecord" method="post" class="d-inline" onsubmit="return confirm('Delete this growth record?');">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <button type="submit" data-no-loading class="btn btn-sm btn-outline-danger rounded-3"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function updateLiveBmi() {
+            const h = parseFloat(document.getElementById('calcHeight')?.value || '0');
+            const w = parseFloat(document.getElementById('calcWeight')?.value || '0');
+            const out = document.getElementById('liveBmiPreview');
+            if (out && h > 20 && w > 1) {
+                const bmi = w / Math.pow(h / 100, 2);
+                out.textContent = bmi.toFixed(1) + ' kg/m²';
+            }
+        }
+        document.getElementById('calcHeight')?.addEventListener('input', updateLiveBmi);
+        document.getElementById('calcWeight')?.addEventListener('input', updateLiveBmi);
+        updateLiveBmi();
+    </script>
+    @if (Model.SelectedChild != null)
+    {
+        <script>
+            const gLabels = @Html.Raw(Model.ChartLabelsJson);
+            new Chart(document.getElementById('growthHeightChart'), {
+                type: 'line',
+                data: {
+                    labels: gLabels,
+                    datasets: [
+                        { label: 'Child Height', data: @Html.Raw(Model.ChildHeightJson), borderColor: '#3979D5', backgroundColor: 'rgba(57,121,213,0.1)', fill: true, tension: 0.35 },
+                        { label: 'WHO Median', data: @Html.Raw(Model.WhoMedianHeightJson), borderColor: '#94A3B8', borderDash: [5, 5], tension: 0.35 }
+                    ]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+            new Chart(document.getElementById('growthWeightChart'), {
+                type: 'line',
+                data: {
+                    labels: gLabels,
+                    datasets: [
+                        { label: 'Child Weight', data: @Html.Raw(Model.ChildWeightJson), borderColor: '#55C7A0', backgroundColor: 'rgba(85,199,160,0.12)', fill: true, tension: 0.35 },
+                        { label: 'WHO Median', data: @Html.Raw(Model.WhoMedianWeightJson), borderColor: '#94A3B8', borderDash: [5, 5], tension: 0.35 }
+                    ]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+            new Chart(document.getElementById('growthBmiChart'), {
+                type: 'line',
+                data: {
+                    labels: gLabels,
+                    datasets: [
+                        { label: 'Child BMI', data: @Html.Raw(Model.ChildBmiJson), borderColor: '#695FD1', tension: 0.35 },
+                        { label: 'WHO Upper Band', data: @Html.Raw(Model.WhoBmiHighJson), borderColor: '#DF7B4B', borderDash: [4, 4], tension: 0.35 },
+                        { label: 'WHO Lower Band', data: @Html.Raw(Model.WhoBmiLowJson), borderColor: '#55C7A0', borderDash: [4, 4], tension: 0.35 }
+                    ]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+        </script>
+    }
+}

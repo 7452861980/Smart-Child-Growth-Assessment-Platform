@@ -1,0 +1,27 @@
+@model (List<SmartChildGrowth.Models.Child> Children, SmartChildGrowth.Models.Child? Selected, string ActionName, string ControllerName)
+
+@if (Model.Children.Any())
+{
+    <div class="scg-card p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3 no-print">
+        <div class="d-flex align-items-center gap-2">
+            <span class="scg-stat-icon bg-sky-soft" style="width: 40px; height: 40px; font-size: 1.1rem;">
+                <i class="bi bi-person-hearts"></i>
+            </span>
+            <div>
+                <div class="small text-muted">Active Child Profile</div>
+                <div class="fw-bold">@(Model.Selected?.FullName ?? "Select a child") <span class="text-muted fw-normal">(@Model.Selected?.AgeDisplay)</span></div>
+            </div>
+        </div>
+        <form method="get" asp-controller="@Model.ControllerName" asp-action="@Model.ActionName" class="d-flex align-items-center gap-2">
+            <select name="childId" class="form-select rounded-3" onchange="this.form.submit()" style="min-width: 220px;">
+                @foreach (var c in Model.Children)
+                {
+                    <option value="@c.Id" selected="@(Model.Selected?.Id == c.Id)">@c.FullName (@c.AgeDisplay)</option>
+                }
+            </select>
+            <a asp-controller="Children" asp-action="Create" class="btn btn-sm btn-outline-primary rounded-3 text-nowrap">
+                <i class="bi bi-plus-lg"></i> Add Child
+            </a>
+        </form>
+    </div>
+}

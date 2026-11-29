@@ -1,0 +1,102 @@
+@model List<NutritionRecommendation>
+@{
+    ViewData["Title"] = "Manage Nutrition Recommendations";
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="scg-card p-4">
+            <h6 class="fw-bold mb-3" id="recFormTitle">Add / Edit Recommendation</h6>
+            <form asp-action="SaveRecommendation" method="post">
+                <input type="hidden" id="recId" name="Id" value="0" />
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Title</label>
+                    <input type="text" id="recTitle" name="Title" class="form-control form-control-sm rounded-3" required />
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Age Group</label>
+                        <select id="recAge" name="AgeGroup" class="form-select form-select-sm rounded-3">
+                            <option>All</option>
+                            <option>1-3 Years</option>
+                            <option>4-8 Years</option>
+                            <option>9-18 Years</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Focus Area</label>
+                        <input type="text" id="recFocus" name="FocusArea" value="General" class="form-control form-control-sm rounded-3" required />
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Priority Level</label>
+                    <select id="recPriority" name="PriorityLevel" class="form-select form-select-sm rounded-3">
+                        <option>Essential</option>
+                        <option>Recommended</option>
+                        <option>Optional</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Recommendation Text</label>
+                    <textarea id="recText" name="RecommendationText" rows="3" class="form-control form-control-sm rounded-3" required></textarea>
+                </div>
+                <input type="hidden" name="IsActive" value="true" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-scg-primary btn-sm flex-grow-1">Save Guidance</button>
+                    <button type="button" onclick="resetRecForm()" class="btn btn-light border btn-sm rounded-3">Clear</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="scg-card p-4">
+            <h6 class="fw-bold mb-3">Active Nutrition Recommendations (@Model.Count)</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead class="table-light"><tr><th>Title</th><th>Age Group</th><th>Focus</th><th>Priority</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold small">@r.Title<div class="text-muted fw-normal">@r.RecommendationText</div></td>
+                                <td class="small">@r.AgeGroup</td>
+                                <td><span class="badge bg-sky-soft">@r.FocusArea</span></td>
+                                <td><span class="badge bg-mint-soft">@r.PriorityLevel</span></td>
+                                <td class="text-end text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-light border rounded-3"
+                                            onclick='editRec(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(r)))'>
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <form asp-action="DeleteRecommendation" method="post" class="d-inline" onsubmit="return confirm('Delete recommendation?');">
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function editRec(r) {
+            document.getElementById('recId').value = r.Id;
+            document.getElementById('recTitle').value = r.Title;
+            document.getElementById('recAge').value = r.AgeGroup;
+            document.getElementById('recFocus').value = r.FocusArea;
+            document.getElementById('recPriority').value = r.PriorityLevel;
+            document.getElementById('recText').value = r.RecommendationText;
+            document.getElementById('recFormTitle').textContent = 'Edit Recommendation';
+        }
+        function resetRecForm() {
+            document.getElementById('recId').value = 0;
+            document.getElementById('recFormTitle').textContent = 'Add / Edit Recommendation';
+            document.querySelector('form[action*="SaveRecommendation"]').reset();
+        }
+    </script>
+}

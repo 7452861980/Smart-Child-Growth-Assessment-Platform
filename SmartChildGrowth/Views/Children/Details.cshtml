@@ -1,0 +1,129 @@
+@model Child
+@{
+    ViewData["Title"] = $"Child Profile - {Model.FullName}";
+    var initials = string.Join("", Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpperInvariant(s[0])));
+}
+
+<div class="scg-card p-4 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center gap-3">
+                <div class="scg-avatar-circle" style="width: 68px; height: 68px; font-size: 1.45rem;">
+                    @initials
+                </div>
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <h4 class="fw-bold mb-0">@Model.FullName</h4>
+                        <span class="badge badge-soft-blue">@Model.Gender</span>
+                        <span class="badge badge-soft-mint">@Model.DietaryPreference</span>
+                    </div>
+                    <div class="small text-muted">
+                        <strong>Date of Birth:</strong> @Model.DateOfBirth.ToString("dd MMM yyyy") &bull;
+                        <strong>Age:</strong> @Model.AgeDisplay (@Model.AgeGroupLabel)
+                    </div>
+                    <div class="small text-muted mt-1">
+                        <strong>Parent:</strong> @(Model.Parent?.FullName ?? "Parent Account")
+                        @if (!string.IsNullOrWhiteSpace(Model.Parent?.Email))
+                        {
+                            <span>(@Model.Parent.Email)</span>
+                        }
+                        &bull; <strong>Allergies:</strong> @(string.IsNullOrWhiteSpace(Model.KnownAllergies) ? "None reported" : Model.KnownAllergies)
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+                <a asp-controller="Growth" asp-action="Index" asp-route-childId="@Model.Id" class="btn btn-scg-primary btn-sm">Growth Monitoring</a>
+                <a asp-controller="Nutrition" asp-action="Index" asp-route-childId="@Model.Id" class="btn btn-scg-green btn-sm">Nutrition Check</a>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-light border btn-sm rounded-3">Edit</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="scg-card p-3">
+            <div class="small text-muted">Latest Height</div>
+            <div class="fs-3 fw-bold font-poppins" style="color: var(--scg-blue);">@Model.HeightCm cm</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="scg-card p-3">
+            <div class="small text-muted">Latest Weight</div>
+            <div class="fs-3 fw-bold font-poppins" style="color: #1B7F5D;">@Model.WeightKg kg</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="scg-card p-3">
+            <div class="small text-muted">Growth Logs</div>
+            <div class="fs-3 fw-bold font-poppins">@Model.GrowthRecords.Count</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="scg-card p-3">
+            <div class="small text-muted">Nutrition Checks</div>
+            <div class="fs-3 fw-bold font-poppins">@Model.NutritionRecords.Count</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="scg-card p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-rulers text-primary me-2"></i>Growth History</h6>
+            @if (!Model.GrowthRecords.Any())
+            {
+                <p class="text-muted small mb-0">No growth records logged yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead class="table-light">
+                            <tr><th>Date</th><th>Height</th><th>Weight</th><th>BMI</th><th>Reference Note</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var g in Model.GrowthRecords)
+                            {
+                                <tr>
+                                    <td class="small fw-semibold">@g.RecordedDate.ToString("dd MMM yy")</td>
+                                    <td>@g.HeightCm cm</td>
+                                    <td>@g.WeightKg kg</td>
+                                    <td><span class="badge badge-soft-blue">@g.Bmi.ToString("F1")</span></td>
+                                    <td class="small text-muted">@g.BmiCategory</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="scg-card p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-apple text-success me-2"></i>Nutrition History</h6>
+            @if (!Model.NutritionRecords.Any())
+            {
+                <p class="text-muted small mb-0">No nutrition assessments logged yet.</p>
+            }
+            else
+            {
+                @foreach (var n in Model.NutritionRecords)
+                {
+                    <div class="border rounded-4 p-3 mb-2">
+                        <div class="d-flex justify-content-between mb-1">
+                            <strong class="small">@n.AssessmentDate.ToString("dd MMM yyyy")</strong>
+                            <span class="badge badge-soft-mint">Score: @n.NutritionScore / 100</span>
+                        </div>
+                        <div class="small text-muted mb-1">
+                            Fruits &amp; Veg: <strong>@n.FruitVegServings</strong> &bull; Water: <strong>@n.WaterGlasses glasses</strong>
+                        </div>
+                        <p class="small text-muted mb-0">@n.GuidanceSummary</p>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

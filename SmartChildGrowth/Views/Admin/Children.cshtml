@@ -1,0 +1,34 @@
+@model List<Child>
+@{
+    ViewData["Title"] = "Manage Child Records";
+}
+
+<div class="scg-card p-4">
+    <h5 class="fw-bold mb-3">All Child Records (@Model.Count)</h5>
+    <div class="table-responsive">
+        <table class="table align-middle table-hover">
+            <thead class="table-light">
+                <tr><th>Child Name</th><th>Parent</th><th>Age / Gender</th><th>Latest Height / Weight</th><th>Growth Logs</th><th>Nutrition Logs</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.FullName</td>
+                        <td class="small">@c.Parent?.FullName<div class="text-muted">@c.Parent?.Email</div></td>
+                        <td class="small">@c.AgeDisplay (@c.Gender)</td>
+                        <td class="small">@c.HeightCm cm / @c.WeightKg kg</td>
+                        <td><span class="badge bg-sky-soft">@c.GrowthRecords.Count</span></td>
+                        <td><span class="badge bg-mint-soft">@c.NutritionRecords.Count</span></td>
+                        <td class="text-end">
+                            <form asp-action="DeleteChild" method="post" onsubmit="return confirm('Delete child record @c.FullName?');">
+                                <input type="hidden" name="id" value="@c.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

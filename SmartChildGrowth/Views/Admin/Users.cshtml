@@ -1,0 +1,40 @@
+@model List<AdminUserRow>
+@{
+    ViewData["Title"] = "Manage Registered Users";
+}
+
+<div class="scg-card p-4">
+    <h5 class="fw-bold mb-3">Registered Users (@Model.Count)</h5>
+    <div class="table-responsive">
+        <table class="table align-middle table-hover">
+            <thead class="table-light">
+                <tr><th>Full Name</th><th>Email</th><th>Role</th><th>Children</th><th>Joined</th><th>Status</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@u.FullName</td>
+                        <td class="small">@u.Email</td>
+                        <td><span class="badge bg-sky-soft">@u.Role</span></td>
+                        <td>@u.ChildrenCount</td>
+                        <td class="small">@u.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <span class="badge @(u.IsActive ? "bg-mint-soft" : "bg-danger text-white")">
+                                @(u.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <form asp-action="ToggleUserStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <button type="submit" class="btn btn-sm @(u.IsActive ? "btn-outline-warning" : "btn-outline-success") rounded-3">
+                                    @(u.IsActive ? "Deactivate" : "Activate")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

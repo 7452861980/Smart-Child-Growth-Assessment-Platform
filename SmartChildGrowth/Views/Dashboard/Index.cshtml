@@ -1,0 +1,275 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Child Wellness Dashboard";
+}
+
+<!-- A. Welcome Section -->
+<div class="scg-welcome-banner p-4 p-md-4 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1 mb-2 small">
+                <i class="bi bi-sparkles me-1"></i> Family Health Overview
+            </span>
+            <h4 class="fw-bold text-white mb-1">Welcome to your Child Wellness Dashboard</h4>
+            <p class="mb-0 opacity-75 small">Hello, <strong>@Model.ParentName</strong> — track growth trends, nutrition scores, and pediatric milestones in real time.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Children" asp-action="Create" class="btn btn-light btn-sm fw-semibold rounded-3 px-3" style="color: var(--scg-navy);">
+                <i class="bi bi-plus-circle me-1"></i> Register Child
+            </a>
+            <a asp-controller="Growth" asp-action="Index" asp-route-childId="@Model.SelectedChild?.Id" class="btn btn-outline-light btn-sm fw-semibold rounded-3 px-3">
+                <i class="bi bi-rulers me-1"></i> Log Measurement
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- B. Real Database-Connected Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="scg-card scg-card-hover p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-muted fw-medium">Registered Children</div>
+                    <div class="fs-2 fw-bold font-poppins" data-count="@Model.TotalChildrenCount">@Model.TotalChildrenCount</div>
+                    <span class="badge badge-soft-blue mt-1">Active Family Profiles</span>
+                </div>
+                <span class="scg-stat-icon badge-soft-blue"><i class="bi bi-person-hearts"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="scg-card scg-card-hover p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-muted fw-medium">Growth Records</div>
+                    <div class="fs-2 fw-bold font-poppins" data-count="@Model.TotalGrowthRecordsCount">@Model.TotalGrowthRecordsCount</div>
+                    <span class="badge badge-soft-mint mt-1">WHO Tracked Logs</span>
+                </div>
+                <span class="scg-stat-icon badge-soft-mint"><i class="bi bi-graph-up-arrow"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="scg-card scg-card-hover p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-muted fw-medium">Nutrition Assessments</div>
+                    <div class="fs-2 fw-bold font-poppins" data-count="@Model.TotalNutritionRecordsCount">@Model.TotalNutritionRecordsCount</div>
+                    <span class="badge badge-soft-lavender mt-1">Dietary Checkups</span>
+                </div>
+                <span class="scg-stat-icon badge-soft-lavender"><i class="bi bi-apple"></i></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="scg-card scg-card-hover p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-muted fw-medium">Recent Activities</div>
+                    <div class="fs-2 fw-bold font-poppins" data-count="@Model.RecentActivitiesCount">@Model.RecentActivitiesCount</div>
+                    <span class="badge badge-soft-peach mt-1">Latest Updates</span>
+                </div>
+                <span class="scg-stat-icon badge-soft-peach"><i class="bi bi-clock-history"></i></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Children.Any())
+{
+    <div class="scg-card p-5 text-center">
+        <span class="scg-stat-icon badge-soft-blue mx-auto mb-3"><i class="bi bi-person-plus"></i></span>
+        <h4 class="fw-bold">No Child Profiles Registered Yet</h4>
+        <p class="text-muted mb-4">Add your child's profile to unlock WHO growth analytics, nutrition checks, and printable reports.</p>
+        <a asp-controller="Children" asp-action="Create" class="btn btn-scg-primary">Add Your First Child</a>
+    </div>
+}
+else
+{
+    <partial name="_ChildSelector" model='(Model.Children, Model.SelectedChild, "Index", "Dashboard")' />
+
+    <!-- Selected Child Snapshot -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="scg-card p-3 d-flex align-items-center gap-3">
+                <span class="scg-stat-icon badge-soft-blue"><i class="bi bi-arrows-vertical"></i></span>
+                <div>
+                    <div class="small text-muted">Latest Height</div>
+                    <div class="fs-4 fw-bold font-poppins">@((Model.LatestGrowth?.HeightCm ?? Model.SelectedChild?.HeightCm)?.ToString("F1")) cm</div>
+                    <div class="small text-primary">@(Model.LatestGrowthEval?.WhoHeightStatus ?? "Baseline")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="scg-card p-3 d-flex align-items-center gap-3">
+                <span class="scg-stat-icon badge-soft-mint"><i class="bi bi-speedometer"></i></span>
+                <div>
+                    <div class="small text-muted">Latest Weight</div>
+                    <div class="fs-4 fw-bold font-poppins">@((Model.LatestGrowth?.WeightKg ?? Model.SelectedChild?.WeightKg)?.ToString("F1")) kg</div>
+                    <div class="small text-success">@(Model.LatestGrowthEval?.WhoWeightStatus ?? "Baseline")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="scg-card p-3 d-flex align-items-center gap-3">
+                <span class="scg-stat-icon badge-soft-lavender"><i class="bi bi-activity"></i></span>
+                <div>
+                    <div class="small text-muted">BMI Screening Indicator</div>
+                    <div class="fs-4 fw-bold font-poppins">@((Model.LatestGrowth?.Bmi ?? Model.LatestGrowthEval?.Bmi ?? 0).ToString("F1"))</div>
+                    <div class="small text-muted">@(Model.LatestGrowthEval?.BmiCategory ?? "Informational metric")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- C. Growth Analytics -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="scg-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="fw-bold mb-0">Height Tracking Trend (cm)</h6>
+                        <small class="text-muted">Compared with WHO age &amp; gender median</small>
+                    </div>
+                    <a asp-controller="Growth" asp-action="Index" asp-route-childId="@Model.SelectedChild?.Id" class="btn btn-sm btn-light border rounded-3">Full Analytics</a>
+                </div>
+                <canvas id="dashHeightChart" height="190"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="scg-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="fw-bold mb-0">Weight Tracking Trend (kg)</h6>
+                        <small class="text-muted">Historical measurement progression</small>
+                    </div>
+                    <a asp-controller="Reports" asp-action="Index" asp-route-childId="@Model.SelectedChild?.Id" class="btn btn-sm btn-light border rounded-3">View Report</a>
+                </div>
+                <canvas id="dashWeightChart" height="190"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- D. Nutrition Section & E. Recent Activity -->
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="scg-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-apple text-success me-2"></i>Nutrition Summary &amp; Suggestions</h6>
+                    <a asp-controller="Nutrition" asp-action="Index" asp-route-childId="@Model.SelectedChild?.Id" class="small fw-semibold text-decoration-none">New Assessment &rarr;</a>
+                </div>
+
+                @if (Model.LatestNutrition != null)
+                {
+                    <div class="row g-2 mb-3">
+                        <div class="col-4">
+                            <div class="p-3 rounded-4 text-center" style="background: var(--scg-mint-soft);">
+                                <div class="small text-muted">Wellness Score</div>
+                                <div class="fs-4 fw-bold font-poppins" style="color: #1B7F5D;">@Model.LatestNutrition.NutritionScore/100</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 rounded-4 text-center" style="background: var(--scg-sky);">
+                                <div class="small text-muted">Fruits &amp; Veg</div>
+                                <div class="fs-4 fw-bold font-poppins" style="color: var(--scg-blue);">@Model.LatestNutrition.FruitVegServings <span class="fs-6 fw-normal">srv</span></div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 rounded-4 text-center" style="background: var(--scg-lavender-soft);">
+                                <div class="small text-muted">Water Intake</div>
+                                <div class="fs-4 fw-bold font-poppins" style="color: var(--scg-lavender);">@Model.LatestNutrition.WaterGlasses <span class="fs-6 fw-normal">gl</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-4 bg-light small mb-3">
+                        <div class="fw-semibold mb-1">Food Habit Summary (@Model.LatestNutrition.AssessmentDate.ToString("dd MMM yyyy")):</div>
+                        <div class="text-muted">@Model.LatestNutrition.GuidanceSummary</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="p-3 rounded-4 bg-light small text-muted mb-3">
+                        No nutrition assessment logged yet for @Model.SelectedChild?.FullName. Complete a quick daily food habit check to see scores and water intake trends.
+                    </div>
+                }
+
+                <div class="small fw-bold text-uppercase text-muted mb-2" style="font-size: 0.72rem;">General Nutrition Suggestions</div>
+                @foreach (var rec in Model.Recommendations)
+                {
+                    <div class="d-flex align-items-start gap-2 mb-2 p-2 rounded-3" style="background: var(--scg-warm-white);">
+                        <span class="badge badge-soft-mint">@rec.FocusArea</span>
+                        <div class="small">
+                            <strong>@rec.Title:</strong> <span class="text-muted">@rec.RecommendationText</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="scg-card p-4 h-100">
+                <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Recent Family Activity</h6>
+                @if (!Model.RecentActivities.Any())
+                {
+                    <p class="small text-muted mb-0">No recent activities yet.</p>
+                }
+                else
+                {
+                    <div class="d-grid gap-3">
+                        @foreach (var act in Model.RecentActivities)
+                        {
+                            <div class="d-flex align-items-start gap-3">
+                                <span class="scg-stat-icon @act.BadgeClass" style="width: 38px; height: 38px; font-size: 1rem;">
+                                    <i class="bi @act.Icon"></i>
+                                </span>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="fw-semibold small text-truncate">@act.Title</div>
+                                    <div class="text-muted" style="font-size: 0.78rem;">@act.Subtitle</div>
+                                </div>
+                                <div class="text-muted text-nowrap" style="font-size: 0.72rem;">@act.Date.ToString("dd MMM")</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @if (Model.SelectedChild != null)
+    {
+        <script>
+            const labels = @Html.Raw(Model.ChartLabelsJson);
+            const childH = @Html.Raw(Model.ChildHeightJson);
+            const whoH = @Html.Raw(Model.WhoHeightJson);
+            const childW = @Html.Raw(Model.ChildWeightJson);
+            const whoW = @Html.Raw(Model.WhoWeightJson);
+
+            new Chart(document.getElementById('dashHeightChart'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: '@Model.SelectedChild.FullName (cm)', data: childH, borderColor: '#3979D5', backgroundColor: 'rgba(57,121,213,0.12)', borderWidth: 3, tension: 0.35, fill: true },
+                        { label: 'WHO Median (cm)', data: whoH, borderColor: '#94A3B8', borderDash: [6, 4], borderWidth: 2, tension: 0.35 }
+                    ]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            new Chart(document.getElementById('dashWeightChart'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: '@Model.SelectedChild.FullName (kg)', data: childW, borderColor: '#55C7A0', backgroundColor: 'rgba(85,199,160,0.14)', borderWidth: 3, tension: 0.35, fill: true },
+                        { label: 'WHO Median (kg)', data: whoW, borderColor: '#94A3B8', borderDash: [6, 4], borderWidth: 2, tension: 0.35 }
+                    ]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+        </script>
+    }
+}
